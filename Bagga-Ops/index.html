@@ -177,6 +177,12 @@ tr.click{cursor:pointer} tr.click:hover td{background:#FFFBF2}
 .banner .bic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--custard-soft);color:var(--brand);flex:none}
 .banner .bic svg{width:22px;height:22px}
 .c-plano{background:#E0E7FF!important;color:#4F46E5!important}
+.c-relVisitas{background:#FFE4E6!important;color:#E11D48!important}
+.rvsec h3{margin:0 0 8px;font-size:15px}.rvrow{display:grid;grid-template-columns:minmax(130px,40%) 1fr;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.rvrow:last-child{border-bottom:0}
+.rvchips{display:flex;flex-wrap:wrap;gap:6px}.rvchip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;background:#fff;user-select:none}.rvchip input{display:none}.rvchip.on{background:#FEE2E2;border-color:var(--bad);color:var(--bad);font-weight:700}
+.rvqtd{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}.rvqtd label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}.rvqtd input{width:58px;text-align:center}
+.rvhead{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rvhead label.f{display:flex;flex-direction:column;gap:4px;margin:0}
+@media(max-width:560px){.rvhead{grid-template-columns:1fr}.rvrow{grid-template-columns:1fr;gap:4px}}
 .plit{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.plit.alta{border-left:4px solid var(--bad)}.plit.feito{opacity:.7}.plit.feito .tt{text-decoration:line-through}
 .plck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;color:#fff;font-weight:800;display:grid;place-items:center;cursor:pointer;margin-top:1px}.plck.on{background:var(--ok);border-color:var(--ok)}
 .cxsec{font-weight:700;font-size:13px;padding:10px 2px 6px;cursor:default}.cxsec.bad{color:var(--bad)}.cxsec.ok{color:var(--ok)}
@@ -318,7 +324,7 @@ const S = {
   loaded: { lojas: false, tarefas: false, visitas: false, inventarios: false },
   avarias: [], fa: { loja: '', estado: 'abertas', modo: 'avarias' },
   membros: [],
-  plano: [], gastos: [], fg: { ano: new Date().getFullYear(), loja: '' }, isOwner: false,
+  plano: [], relVisitas: [], gastos: [], fg: { ano: new Date().getFullYear(), loja: '' }, isOwner: false,
   quebras: [], caixaDias: [], fq: { modo: 'mapa', loja: '', mes: null, so20: false },
   encomendas: [], palamenta: null, fe: { modo: 'pedidos', estado: 'abertos', loja: '', totEst: ['pendente', 'aprovada'] },
   inventarios: [], fi: { estado: 'proximos', loja: '', tipo: '', modo: 'cal', mes: null, dia: null },
@@ -547,11 +553,12 @@ const ICON_P = {
   caixa: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
   avarias: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   encomendas: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
+  relVisitas: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   plano: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   lojas: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>'
 };
 const icone = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_P[k] || ''}</svg>`;
-const navTabs = () => { const t = [['inicio','Início'],['fotos','Fotos'],['tarefas','Tarefas'],['inventarios','Inventários'],['caixa','Caixa'],['avarias','Equipamentos'],['encomendas','Palamenta']]; if (S.isAdmin) { t.push(['plano','Meu plano']); t.push(['lojas','Configurar']); } return t; };
+const navTabs = () => { const t = [['inicio','Início'],['fotos','Fotos'],['tarefas','Tarefas'],['inventarios','Inventários'],['caixa','Caixa'],['avarias','Equipamentos'],['encomendas','Palamenta']]; if (S.isAdmin) { t.push(['relVisitas','Visitas']); t.push(['plano','Meu plano']); t.push(['lojas','Configurar']); } return t; };
 function renderNav() {
   const tabs = navTabs();
   const cur = S.view.startsWith('visita') ? 'visitas' : S.view;
@@ -806,6 +813,86 @@ function abrirPlano(id) {
     <div class="row mt">${p ? `<button class="btn ghost danger" data-a="planoApagar" data-id="${esc(p.id)}">Apagar</button>` : ''}<span class="sp"></span>
       <button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="planoGuardar" data-id="${esc(p ? p.id : '')}">Guardar</button></div>`);
   setTimeout(() => $('#pl-t') && $('#pl-t').focus(), 50);
+}
+
+/* ---------- relatório de visita (só o responsável) ---------- */
+const RV_SEC = [
+  { id: 'geral', t: 'Geral / Limpeza geral', it: ['Sala', 'Montra', 'Debaixo arcas', 'Candeeiros', 'Arcas armazém', 'Grelhas teto'] },
+  { id: 'haccp', t: 'HACCP', it: ['HACCP', 'Reg Checklist Z1', 'Adereços / Unhas', 'Reg TPA', 'Registo Legionella'] },
+  { id: 'produto', t: 'Produto', it: ['Cumprimento GTPs', 'Cumprimento layout', 'Exposição produto', 'Cozedura produto'] },
+  { id: 'relat', t: 'Relatórios', it: ['Quebra alimentar', 'RAID', 'Anulações', 'Notas crédito', 'Quebra caixa', 'Acessos Winrest'] },
+  { id: 'people', t: 'People', it: ['Horários', 'Trocas horários', 'Banco Horas', 'Folgas compensatórias', 'GEC', 'Quadro Pessoal', 'Formações'] },
+  { id: 'qcx', t: 'Quebra caixa', tipo: 'txt' },
+  { id: 'comun', t: 'Comunicação', it: ['Cavalete', 'POS', 'Toalhetes', 'A5', 'Legal', 'Orelha'] },
+  { id: 'expresso', t: 'Expresso perfeito', it: ['Limpeza Máquina', 'Limpeza Tremonha', 'Qualidade Café'] },
+  { id: 'estrut', t: 'Estrutura / Mobiliário', it: ['Paredes', 'Cadeiras', 'Teto', 'Luzes', 'Mesas'] },
+  { id: 'rutfood', t: 'Ruturas food', tipo: 'rut', it: ['Croissant Brioche', 'Croissant Sementes', 'Nosso Croissant', 'Croissant Chocolate', 'Croissant Ovo', 'Bolo Arroz', 'Queque', 'Bola Berlim', 'Dot Lotus', 'Tarte Amêndoa', 'Bolo maçã', 'Palmier Recheado', 'Bretzel', 'Queijada Leite', 'Queijada Laranja', 'Dots', 'Pastel Nata', 'Pão Deus', 'Bolo Brigadeiro', 'Bolo RED velvet', 'Pastel Bacalhau', 'Rissol Camarão', 'Empada Galinha', 'Pão Chouriço', 'Coxinhas', 'Folhado Misto', 'Croquete Carne', 'Croquete Pato', 'Bolo Mousse', 'Laranjas'] },
+  { id: 'ruttab', t: 'Ruturas tabaco', tipo: 'txt' },
+  { id: 'equip', t: 'Equipamentos', it: ['Máquina Sumo', 'Máquina Loiça', 'Máquina Gelo', 'Forno', 'Tostadeira', 'Sopeira', 'Blockit Frio (+)', 'Blockit Frio (-)', 'Bancada Refrigerada', 'Expositor Frio', 'Termoacumulador', 'Gaveta café', 'Microondas', 'Fritadeira', 'Inseto Caçador'] },
+  { id: 'pal', t: 'Palamenta – necessidades de encomenda', tipo: 'qtd', it: ['Pratos Bolo', 'Pratos Refeição', 'Colheres Café', 'Colheres Meia Leite', 'Colheres Galão', 'Copos Sumo', 'Copos Galão', 'Faca refeição', 'Faca Sobremesa', 'Garfo Refeição', 'Garfo Sobremesa', 'Colher Sopa', 'Colher Sobremesa', 'Tigela Sopa', 'Tabuleiros Montra', 'Espátula', 'Tábua Corte', 'Faca Pão', 'Chávenas Meia Leite', 'Saladeira', 'Chávenas Café'] },
+  { id: 'pgcaf', t: 'Pendentes GCAF', tipo: 'txt', ph: 'Um pendente por linha' },
+  { id: 'pgop', t: 'Pendentes GOP', tipo: 'txt', ph: 'Um pendente por linha' }
+];
+const rvKey = (s, i) => s + '_' + i;
+const agoraLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+function rvNovo() { return { lojaId: '', acomp: '', ini: agoraLocal(), fim: '', dashboard: '', it: {}, txt: {}, qtd: {}, obsSec: {} }; }
+function rvSet(path, v) { const f = S.rvf; if (!f) return; const p = path.split('|'); if (p.length === 1) f[p[0]] = v; else { f[p[0]] = f[p[0]] || {}; if (p.length === 2) f[p[0]][p[1]] = v; else { f[p[0]][p[1]] = f[p[0]][p[1]] || {}; f[p[0]][p[1]][p[2]] = v; } } S.rvSujo = true; }
+document.addEventListener('input', e => { const p = e.target.dataset && e.target.dataset.rv; if (p) rvSet(p, e.target.type === 'checkbox' ? e.target.checked : e.target.value); }, true);
+document.addEventListener('change', e => { const p = e.target.dataset && e.target.dataset.rv; if (p) { rvSet(p, e.target.type === 'checkbox' ? e.target.checked : e.target.value); if (e.target.type === 'checkbox' && e.target.closest('.rvchip')) e.target.closest('.rvchip').classList.toggle('on', e.target.checked); } }, true);
+function rvResumo(v) { let obs = 0, nc = 0; RV_SEC.forEach(s => (s.it || []).forEach((x, i) => { const o = (v.it || {})[rvKey(s.id, i)]; if (o && (o.o || '').trim()) obs++; if (s.tipo === 'rut' && o && o.c) nc++; })); return { obs, rut: nc }; }
+function vRelVisitas() {
+  if (!S.isAdmin) return '<div class="card empty">Sem acesso.</div>';
+  const vs = (S.relVisitas || []).slice().sort((a, b) => String(b.ini || '').localeCompare(String(a.ini || '')));
+  return `<div class="row"><h2 class="sp">Relatórios de visita</h2><button class="btn pri" data-a="rvNova">+ Nova visita</button></div>
+  <p class="muted" style="margin:-4px 0 10px;font-size:13px">🔒 Só tu vês este separador. Cada relatório pode ser copiado para o OneNote.</p>
+  ${!S.loaded.relVisitas ? '<div class="card empty">A carregar…</div>' : !vs.length ? '<div class="card empty">Ainda não há relatórios de visita.</div>' : `<div class="list">${vs.map(v => { const r = rvResumo(v); return `<div class="card" style="display:flex;gap:10px;align-items:center">
+    <div class="sp" data-a="rvAbrir" data-id="${esc(v.id)}" style="cursor:pointer"><b>${esc(nomeLoja(v.lojaId))}</b><div class="meta"><span class="pill">${esc(fmtData((v.ini || '').slice(0, 10)))} ${esc((v.ini || '').slice(11, 16))}${v.fim ? ' – ' + esc(v.fim.slice(11, 16)) : ''}</span>${v.acomp ? `<span class="pill br">c/ ${esc(v.acomp)}</span>` : ''}${r.obs ? `<span class="pill warn">${r.obs} observações</span>` : ''}${r.rut ? `<span class="pill bad">${r.rut} ruturas</span>` : ''}${v.onenote ? '<span class="pill ok">No OneNote</span>' : ''}</div></div>
+    <button class="btn sm" data-a="rvCopiar" data-id="${esc(v.id)}" title="Copiar para o OneNote">📋 OneNote</button></div>`; }).join('')}</div>`}`;
+}
+function vRelVisitaForm() {
+  const f = S.rvf || (S.rvf = rvNovo());
+  const sec = s => {
+    if (s.tipo === 'txt') return `<div class="card rvsec"><h3>${esc(s.t)}</h3>${s.id === 'qcx' ? `<button type="button" class="btn sm" style="margin-bottom:6px" data-a="rvQcx">Trazer quebras por justificar desta loja</button>` : ''}<textarea data-rv="txt|${s.id}" placeholder="${esc(s.ph || 'Comentários')}" style="min-height:70px">${esc((f.txt || {})[s.id] || '')}</textarea></div>`;
+    if (s.tipo === 'rut') return `<div class="card rvsec"><h3>${esc(s.t)} <span class="muted" style="font-weight:400;font-size:12.5px">– toca nos artigos em rutura</span></h3><div class="rvchips">${s.it.map((x, i) => { const k = rvKey(s.id, i), on = !!(((f.it || {})[k] || {}).c); return `<label class="rvchip ${on ? 'on' : ''}"><input type="checkbox" data-rv="it|${k}|c" ${on ? 'checked' : ''}>${esc(x)}</label>`; }).join('')}</div><input type="text" data-rv="obsSec|${s.id}" value="${esc((f.obsSec || {})[s.id] || '')}" placeholder="Observações" style="margin-top:8px"></div>`;
+    if (s.tipo === 'qtd') return `<div class="card rvsec"><h3>${esc(s.t)}</h3><div class="rvqtd">${s.it.map((x, i) => { const k = rvKey(s.id, i); return `<label>${esc(x)}<input type="text" inputmode="numeric" data-rv="qtd|${k}" value="${esc((f.qtd || {})[k] || '')}" placeholder="0"></label>`; }).join('')}</div></div>`;
+    return `<div class="card rvsec"><h3>${esc(s.t)}</h3>${s.it.map((x, i) => { const k = rvKey(s.id, i), o = (f.it || {})[k] || {}; return `<div class="rvrow"><label class="cbx"><input type="checkbox" data-rv="it|${k}|c" ${o.c ? 'checked' : ''}> ${esc(x)}</label><input type="text" data-rv="it|${k}|o" value="${esc(o.o || '')}" placeholder="Observações"></div>`; }).join('')}</div>`;
+  };
+  return `<div class="row"><button class="btn sm" data-a="rvVoltar">← Voltar</button><h2 class="sp" style="margin:0 8px">${f.id ? 'Editar visita' : 'Nova visita'}</h2><button class="btn pri" data-a="rvGuardar">Guardar</button></div>
+  <div class="card rvsec"><div class="rvhead">
+    <label class="f">Loja<select data-rv="lojaId"><option value="">Escolhe…</option>${S.lojas.map(l => `<option value="${esc(l.id)}" ${f.lojaId === l.id ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}</select></label>
+    <label class="f">Acompanhado por<input type="text" data-rv="acomp" value="${esc(f.acomp || '')}" placeholder="Ex.: gerente"></label>
+    <label class="f">Início<input type="datetime-local" data-rv="ini" value="${esc(f.ini || '')}"></label>
+    <label class="f">Fim<input type="datetime-local" data-rv="fim" value="${esc(f.fim || '')}"></label></div>
+    <label class="f">Dashboard</label><textarea data-rv="dashboard" placeholder="Indicadores da loja, notas gerais…" style="min-height:70px">${esc(f.dashboard || '')}</textarea></div>
+  ${RV_SEC.map(sec).join('')}
+  <div class="row" style="margin:14px 0 30px">${f.id ? '<button class="btn ghost danger" data-a="rvApagar">Apagar</button>' : ''}<span class="sp"></span><button class="btn" data-a="rvCopiarForm">📋 Copiar para OneNote</button><button class="btn pri" data-a="rvGuardar">Guardar</button></div>`;
+}
+function rvHTML(v) {
+  const td = 'style="border:1px solid #999;padding:4px 6px;vertical-align:top"', th = 'style="border:1px solid #999;padding:4px 6px;background:#1E3A5F;color:#fff;text-align:left"';
+  const hm = x => (x || '').slice(11, 16), dt = x => fmtData((x || '').slice(0, 10));
+  let h = `<h2 style="color:#1E3A5F;margin:0 0 6px">Relatório de visita – ${esc(nomeLoja(v.lojaId))}</h2>
+<table style="border-collapse:collapse;width:100%;margin-bottom:10px"><tr><td ${td}><b>Loja:</b> ${esc(nomeLoja(v.lojaId))}</td><td ${td}><b>Acompanhado por:</b> ${esc(v.acomp || '')}</td><td ${td}><b>Data / hora:</b> ${esc(dt(v.ini))} ${esc(hm(v.ini))}${v.fim ? ' – ' + esc(hm(v.fim)) : ''}</td></tr></table>`;
+  if ((v.dashboard || '').trim()) h += `<p><b>Dashboard</b><br>${esc(v.dashboard).replace(/\n/g, '<br>')}</p>`;
+  RV_SEC.forEach(s => {
+    if (s.tipo === 'txt') { const t = ((v.txt || {})[s.id] || '').trim(); h += `<p><b>${esc(s.t)}</b><br>${t ? esc(t).replace(/\n/g, '<br>') : '—'}</p>`; return; }
+    if (s.tipo === 'rut') { const r = s.it.filter((x, i) => ((v.it || {})[rvKey(s.id, i)] || {}).c); const o = ((v.obsSec || {})[s.id] || '').trim(); h += `<p><b>${esc(s.t)}</b><br>${r.length ? r.map(esc).join(', ') : 'Sem ruturas'}${o ? '<br><i>' + esc(o) + '</i>' : ''}</p>`; return; }
+    if (s.tipo === 'qtd') { const q = s.it.map((x, i) => [x, (v.qtd || {})[rvKey(s.id, i)]]).filter(p => +p[1] > 0); h += `<p><b>${esc(s.t)}</b><br>${q.length ? q.map(p => `${esc(p[0])}: ${esc(p[1])}`).join('<br>') : 'Sem necessidades'}</p>`; return; }
+    h += `<table style="border-collapse:collapse;width:100%;margin-bottom:8px"><tr><th ${th} colspan="2">${esc(s.t)}</th><th ${th}>Observações</th></tr>${s.it.map((x, i) => { const o = (v.it || {})[rvKey(s.id, i)] || {}; return `<tr><td ${td} width="22">${o.c ? '☑' : '☐'}</td><td ${td}>${esc(x)}</td><td ${td}>${esc(o.o || '')}</td></tr>`; }).join('')}</table>`;
+  });
+  return h;
+}
+function rvTexto(v) { const d = document.createElement('div'); d.innerHTML = rvHTML(v).replace(/<br>/g, '\n').replace(/<\/(p|tr|h2|table)>/g, '\n').replace(/<\/td>/g, '\t'); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); }
+async function rvCopiar(v) {
+  const html = rvHTML(v), txt = rvTexto(v);
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]); toast('Copiado. Cola numa página nova do OneNote.'); }
+  catch (e) { try { await navigator.clipboard.writeText(txt); toast('Copiado (texto). Cola no OneNote.'); } catch (e2) { toast('Não foi possível copiar.'); } }
+}
+async function rvGuardar() {
+  const f = S.rvf; if (!f) return;
+  if (!f.lojaId) { toast('Escolhe a loja.'); return; }
+  const d = { lojaId: f.lojaId, acomp: f.acomp || '', ini: f.ini || '', fim: f.fim || '', dashboard: f.dashboard || '', it: f.it || {}, txt: f.txt || {}, qtd: f.qtd || {}, obsSec: f.obsSec || {}, atualizadoEm: new Date().toISOString() };
+  const ok = await escrever(async () => { if (f.id) await S.db.doc('relVisitas/' + f.id).set(d, { merge: true }); else { const r = await S.db.collection('relVisitas').add({ ...d, criadoEm: d.atualizadoEm }); f.id = r.id; } }, 'Visita guardada');
+  if (ok) S.rvSujo = false;
 }
 
 /* ---------- ponto de situação semanal (só o responsável) ---------- */
@@ -2041,6 +2128,14 @@ const A = {
   },
   qcApagar: async el => { const id = el.dataset.id; if (await confirmar('Apagar esta quebra de caixa?', 'Apagar')) { fecharModal(); await escrever(() => S.db.doc('quebrasCaixa/' + id).delete(), 'Apagada'); } },
   abrirEnc: el => abrirEnc(el.dataset.id),
+  rvNova: () => { S.rvf = rvNovo(); S.rvSujo = false; S.view = 'relVisitaForm'; render(); window.scrollTo(0, 0); },
+  rvAbrir: el => { const v = (S.relVisitas || []).find(x => x.id === el.dataset.id); if (!v) return; S.rvf = JSON.parse(JSON.stringify(v)); S.rvSujo = false; S.view = 'relVisitaForm'; render(); window.scrollTo(0, 0); },
+  rvVoltar: async () => { if (S.rvSujo && !(await confirmar('Sair sem guardar as alterações?', 'Sair'))) return; S.rvf = null; S.rvSujo = false; S.view = 'relVisitas'; render(); },
+  rvGuardar: () => rvGuardar(),
+  rvCopiar: el => { const v = (S.relVisitas || []).find(x => x.id === el.dataset.id); if (v) { rvCopiar(v); S.db.doc('relVisitas/' + v.id).update({ onenote: true }).catch(() => {}); } },
+  rvCopiarForm: () => { if (!S.rvf || !S.rvf.lojaId) { toast('Escolhe a loja.'); return; } rvCopiar(S.rvf); },
+  rvApagar: async () => { if (!S.rvf || !S.rvf.id) return; if (!(await confirmar('Apagar este relatório de visita?', 'Apagar'))) return; const ok = await escrever(() => S.db.doc('relVisitas/' + S.rvf.id).delete(), 'Apagado'); if (ok) { S.rvf = null; S.view = 'relVisitas'; render(); } },
+  rvQcx: async () => { const f = S.rvf; if (!f || !f.lojaId) { toast('Escolhe primeiro a loja.'); return; } try { const s = await S.db.collection('caixaDias').where('lojaId', '==', f.lojaId).get(); const q = s.docs.map(d => d.data()).filter(d => cxAlerta(d) && !cxResolvido(d)).sort((a, b) => a.data.localeCompare(b.data)); const t = q.length ? 'Por justificar: ' + q.map(d => `${fmtData(d.data).slice(0, 5)} (${eur(+d.valor || 0)})`).join('; ') : 'Sem quebras por justificar.'; f.txt = f.txt || {}; f.txt.qcx = (f.txt.qcx ? f.txt.qcx + '\n' : '') + t; S.rvSujo = true; render(); } catch (e) { toast('Não foi possível ler as quebras.'); } },
   planoAbrir: el => abrirPlano(el.dataset.id || null),
   relSemana: () => abrirRelSemana(),
   relGerar: () => { const [a, b] = $('#rs-w').value.split('|'); fecharModal(); gerarRelSemana(a, b); },
@@ -2317,7 +2412,7 @@ function render() {
   renderNav();
   const app = $('#app');
   if (!S.db && S.ready) { app.innerHTML = '<div class="card empty">Para ver e guardar dados, abre esta app com a sessão iniciada no Claude.</div>'; return; }
-  if ((S.view === 'lojas' || S.view === 'plano') && !S.isAdmin) S.view = 'inicio';
+  if ((S.view === 'lojas' || S.view === 'plano' || S.view === 'relVisitas' || S.view === 'relVisitaForm') && !S.isAdmin) S.view = 'inicio';
   if (false) {
     app.dataset.v = 'escolher';
     app.innerHTML = `<div class="card" style="max-width:460px;margin:30px auto;padding:20px">
@@ -2328,7 +2423,7 @@ function render() {
     return;
   }
   if (S.view === 'visitas' || S.view.startsWith('visita')) S.view = 'inicio';
-  const views = { plano: vPlano, inicio: vInicio, tarefas: vTarefas, visitas: vVisitas, visitaForm: vVisitaForm, visitaVer: vVisitaVer, lojas: vLojas, fotos: vFotos, inventarios: vInventarios, encomendas: vEncomendas, caixa: vCaixa, avarias: vAvarias };
+  const views = { relVisitas: vRelVisitas, relVisitaForm: vRelVisitaForm, plano: vPlano, inicio: vInicio, tarefas: vTarefas, visitas: vVisitas, visitaForm: vVisitaForm, visitaVer: vVisitaVer, lojas: vLojas, fotos: vFotos, inventarios: vInventarios, encomendas: vEncomendas, caixa: vCaixa, avarias: vAvarias };
   // não redesenhar o formulário de visita/checklist por baixo do utilizador quando chegam dados
   if (render.lock && (S.view === 'visitaForm') && app.dataset.v === 'visitaForm') return;
   app.dataset.v = S.view;
@@ -2343,7 +2438,7 @@ function renderDados() { clearTimeout(renderTimer); renderTimer = setTimeout(ren
 function renderDadosAgora() {
   if (aEscrever()) { renderPendente = true; renderNav(); return; }
   // chamado quando chegam dados: evita apagar o que se está a escrever
-  if (S.view === 'visitaForm') { renderNav(); return; }
+  if (S.view === 'visitaForm' || S.view === 'relVisitaForm') { renderNav(); return; }
   if (S.view === 'lojas' && (S.ckEdit || S.perEdit) && document.activeElement && document.activeElement.matches('[data-c^="ck"],[data-c^="per"]')) return;
   if (!$('#modal').hidden && document.activeElement && $('#sheet').contains(document.activeElement)) { render(); return; }
   render();
@@ -2405,6 +2500,7 @@ async function init() {
     carregarPerfis(S.visitas.map(v => v.autorId));
     renderDados();
   }, erro);
+  if (S.isAdmin) db.collection('relVisitas').onSnapshot(snap => { S.relVisitas = docs(snap); S.loaded.relVisitas = true; renderDados(); }, () => { S.loaded.relVisitas = true; });
   if (S.isAdmin) db.collection('planoPessoal').onSnapshot(snap => { S.plano = docs(snap); S.loaded.plano = true; renderDados(); }, () => { S.loaded.plano = true; });
   { const qp = new URLSearchParams(location.search); const novo = (qp.get('novo') || qp.get('nova') || '').trim(); if (novo || qp.has('plano')) { history.replaceState(null, '', location.pathname); if (S.isAdmin) { S.view = 'plano'; if (novo) db.collection('planoPessoal').add({ titulo: novo, estado: 'aberto', criadoEm: new Date().toISOString(), origem: 'voz' }).then(() => toast('✓ Adicionado ao teu plano: ' + novo)).catch(() => toast('Não foi possível guardar.')); render(); } } }
   if (S.isOwner) db.collection('gastos').orderBy('data', 'desc').limit(1000).onSnapshot(snap => { S.gastos = docs(snap); S.loaded.gastos = true; renderDados(); }, () => { S.loaded.gastos = true; });
