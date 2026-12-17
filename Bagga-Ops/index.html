@@ -185,7 +185,9 @@ tr.click{cursor:pointer} tr.click:hover td{background:#FFFBF2}
 .rcit{padding:10px 12px}.rcit.feito{border-left:4px solid #16A34A}.rcnm{display:flex;flex-direction:column;gap:2px}.rcnm .muted{font-size:12px}
 .rcnums{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;margin:8px 0;font-size:14px}.rcnums span{display:block;font-size:11.5px;color:#64748B}
 .rcnota{font-size:12.5px;background:#FEF9C3;border-radius:8px;padding:5px 8px;margin-bottom:8px}
-.rcin{display:flex;align-items:flex-end;gap:10px}.rcin label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700}.rcin input{width:110px;font-size:17px;text-align:center;background:#FFFBEB}.rcfin{font-size:14px;padding-bottom:8px}
+.rcin{display:flex;align-items:flex-end;gap:10px}.rcin label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700}.rcin input{width:110px;font-size:17px;text-align:center;background:#FFFBEB}.rcfin{font-size:14px;padding:8px 0 2px}
+.rczsel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.rcz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rcz label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700}.rcz input{width:100%;font-size:16px;text-align:center;background:#FFFBEB}.rcz.uma{grid-template-columns:1fr}.rcz.uma input{font-size:19px;max-width:170px}
+@media(max-width:560px){.rcz{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.rchead{grid-template-columns:1fr 1fr}}
 .rvsec h3{margin:0 0 8px;font-size:15px}.rvrow{display:grid;grid-template-columns:minmax(130px,40%) 1fr;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.rvrow:last-child{border-bottom:0}
 .rvchips{display:flex;flex-wrap:wrap;gap:6px}.rvchip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;background:#fff;user-select:none}.rvchip input{display:none}.rvchip.on{background:#FEE2E2;border-color:var(--bad);color:var(--bad);font-weight:700}
@@ -826,11 +828,13 @@ function abrirPlano(id) {
 }
 
 /* ---------- recontagem de inventário (só o responsável) ---------- */
-function rcFinal(it) { const r = it.r; if (r === '' || r == null || isNaN(+r)) return { q: it.dq, v: it.dv, feito: false }; const q = +r - it.t; return { q, v: q * it.cu, feito: true }; }
+const RC_Z = [['frente', 'Frente loja'], ['copa', 'Copa'], ['armazem', 'Armazém'], ['montra', 'Montra']];
+function rcTotalZ(it) { const z = it.z || {}; let s = 0, any = false; RC_Z.forEach(([k]) => { const v = z[k]; if (v !== '' && v != null && !isNaN(+v)) { s += +v; any = true; } }); if (any) return s; return (it.r === '' || it.r == null || isNaN(+it.r)) ? null : +it.r; }
+function rcFinal(it) { const r = rcTotalZ(it); if (r == null) return { q: it.dq, v: it.dv, feito: false, r: null }; const q = r - it.t; return { q, v: q * it.cu, feito: true, r }; }
 function rcTot(d) { let ini = 0, fim = 0, feitos = 0; (d.itens || []).forEach(it => { ini += it.dv; const f = rcFinal(it); fim += f.v; if (f.feito) feitos++; }); return { ini, fim, feitos, n: (d.itens || []).length }; }
 const fq = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const rcDoc = () => (S.recont || []).find(x => x.id === S.rcId);
-const rcFinHTML = f => f.feito ? `Final: <b class="${f.q < 0 ? 'neg' : 'pos'}">${fq(f.q)} · ${eur(f.v)}</b>` : '<span class="muted">Por recontar</span>';
+const rcFinHTML = f => f.feito ? `Total contado <b>${fq(f.r)}</b> · Final: <b class="${f.q < 0 ? 'neg' : 'pos'}">${fq(f.q)} · ${eur(f.v)}</b>` : '<span class="muted">Por recontar</span>';
 function vRecont() {
   if (!S.isAdmin) return '<div class="card empty">Sem acesso.</div>';
   const ls = (S.recont || []).slice().sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
@@ -840,16 +844,17 @@ function vRecont() {
 }
 function vRecontVer() {
   const d = rcDoc(); if (!d) return '<div class="card empty">Recontagem não encontrada.</div><button class="btn" data-a="rcVoltar">← Voltar</button>';
-  const t = rcTot(d), fl = S.rcFiltro || 'todos'; let sub = null;
+  const t = rcTot(d), fl = S.rcFiltro || 'todos', zn = S.rcZona || 'todas'; let sub = null;
   const its = (d.itens || []).map((it, i) => ({ it, i })).filter(({ it }) => { const f = rcFinal(it).feito; return fl === 'todos' || (fl === 'por' ? !f : f); });
   return `<div class="row"><button class="btn sm" data-a="rcVoltar">← Voltar</button><h2 class="sp" style="margin:0 8px">${esc(d.loja)}</h2></div>
   <div class="card rchead"><div><span class="muted">Período</span><b>${esc(d.periodo || '')}</b></div><div><span class="muted">Recontados</span><b id="rcFeitos">${t.feitos}/${t.n}</b></div><div><span class="muted">Desvio inicial</span><b class="neg">${eur(t.ini)}</b></div><div><span class="muted">Após recontagem</span><b id="rcFim">${eur(t.fim)}</b></div></div>
   <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap">${[['todos', 'Todos'], ['por', 'Por recontar'], ['feitos', 'Recontados']].map(([k, l]) => `<button class="btn sm ${fl === k ? 'pri' : ''}" data-a="rcFiltro" data-f="${k}">${l}</button>`).join('')}</div>
+  <div class="rczsel">${[['todas', 'Todas as zonas'], ...RC_Z].map(([k, l]) => `<button class="btn sm ${zn === k ? 'pri' : ''}" data-a="rcZona" data-z="${k}">${l}</button>`).join('')}</div>
   ${its.length ? its.map(({ it, i }) => { const f = rcFinal(it); const h = it.sub !== sub ? `<h3 class="rcsub">${esc(sub = it.sub)}</h3>` : ''; return h + `<div class="card rcit ${f.feito ? 'feito' : ''}" id="rcit${i}">
     <div class="rcnm"><b>${esc(it.nome)}</b><span class="muted">${esc(it.cod)} · ${esc(it.un)}</span></div>
     <div class="rcnums"><div><span>Teórico</span>${fq(it.t)}</div><div><span>Contado</span>${fq(it.f)}</div><div><span>Desvio</span><b class="neg">${fq(it.dq)} · ${eur(it.dv)}</b></div></div>
     ${it.nota ? `<div class="rcnota">💡 ${esc(it.nota)}</div>` : ''}
-    <div class="rcin"><label>Recontagem<input type="text" inputmode="decimal" data-rc="${i}|r" value="${esc(it.r == null ? '' : String(it.r).replace('.', ','))}" placeholder="—"></label><div class="rcfin" id="rcfin${i}">${rcFinHTML(f)}</div></div>
+    <div class="rcz ${zn === 'todas' ? '' : 'uma'}">${RC_Z.filter(([k]) => zn === 'todas' || zn === k).map(([k, l]) => { const zv = (it.z || {})[k]; return `<label>${l}<input type="text" inputmode="decimal" data-rc="${i}|z|${k}" value="${esc(zv == null ? '' : String(zv).replace('.', ','))}" placeholder="—"></label>`; }).join('')}</div><div class="rcfin" id="rcfin${i}">${rcFinHTML(f)}</div>
     <input type="text" data-rc="${i}|obs" value="${esc(it.obs || '')}" placeholder="Observações" style="margin-top:6px">
   </div>`; }).join('') : '<div class="card empty">Nada nesta vista.</div>'}
   <div class="row" style="margin:14px 0 30px"><button class="btn ghost danger" data-a="rcApagar">Apagar</button><span class="sp"></span><button class="btn" data-a="rcCopiar">📋 Copiar resumo</button></div>`;
@@ -859,15 +864,16 @@ async function rcGuardar(d) { rcTimer = null; try { await S.db.doc('recontagens/
 document.addEventListener('input', e => {
   const p = e.target.dataset && e.target.dataset.rc; if (!p) return; const d = rcDoc(); if (!d) return;
   const [i, k] = p.split('|'); const it = d.itens[+i]; if (!it) return;
-  if (k === 'r') {
-    const v = e.target.value.trim().replace(',', '.'); if (v === '') it.r = null; else if (!isNaN(+v)) it.r = +v;
+  const zk = p.split('|')[2];
+  if (k === 'r' || k === 'z') {
+    const v = e.target.value.trim().replace(',', '.'); const nv = v === '' ? null : (!isNaN(+v) ? +v : undefined); if (nv !== undefined) { if (k === 'z') { it.z = it.z || {}; it.z[zk] = nv; } else it.r = nv; }
     const f = rcFinal(it); const el = document.getElementById('rcfin' + i); if (el) el.innerHTML = rcFinHTML(f);
     const c = document.getElementById('rcit' + i); if (c) c.classList.toggle('feito', f.feito);
     const t = rcTot(d); const a = document.getElementById('rcFeitos'); if (a) a.textContent = t.feitos + '/' + t.n; const b = document.getElementById('rcFim'); if (b) b.textContent = eur(t.fim);
   } else it[k] = e.target.value;
   clearTimeout(rcTimer); rcTimer = setTimeout(() => rcGuardar(d), 700);
 }, true);
-function rcTexto(d) { const t = rcTot(d); const L = [`Recontagem – ${d.loja} (${d.periodo || ''})`, `Desvio inicial: ${eur(t.ini)} · Após recontagem: ${eur(t.fim)} · ${t.feitos}/${t.n} recontados`, '']; d.itens.forEach(it => { const f = rcFinal(it); L.push(`${it.nome}: desvio ${fq(it.dq)} (${eur(it.dv)})` + (f.feito ? ` → recontado ${fq(it.r)}, final ${fq(f.q)} (${eur(f.v)})` : ' → por recontar') + (it.obs ? ` – ${it.obs}` : '')); }); return L.join('\n'); }
+function rcTexto(d) { const t = rcTot(d); const L = [`Recontagem – ${d.loja} (${d.periodo || ''})`, `Desvio inicial: ${eur(t.ini)} · Após recontagem: ${eur(t.fim)} · ${t.feitos}/${t.n} recontados`, '']; d.itens.forEach(it => { const f = rcFinal(it); L.push(`${it.nome}: desvio ${fq(it.dq)} (${eur(it.dv)})` + (f.feito ? ` → recontado ${fq(f.r)}, final ${fq(f.q)} (${eur(f.v)})` : ' → por recontar') + (it.obs ? ` – ${it.obs}` : '')); }); return L.join('\n'); }
 
 /* ---------- relatório de visita (só o responsável) ---------- */
 const RV_SEC = [
@@ -2185,6 +2191,7 @@ const A = {
   rcAbrir: el => { S.rcId = el.dataset.id; S.rcFiltro = 'todos'; S.view = 'recontVer'; render(); window.scrollTo(0, 0); },
   rcVoltar: () => { const d = rcDoc(); if (rcTimer && d) { clearTimeout(rcTimer); rcGuardar(d); } S.view = 'recont'; render(); },
   rcFiltro: el => { S.rcFiltro = el.dataset.f; render(); },
+  rcZona: el => { S.rcZona = el.dataset.z; render(); },
   rcCopiar: async () => { const d = rcDoc(); if (!d) return; try { await navigator.clipboard.writeText(rcTexto(d)); toast('Resumo copiado.'); } catch (e) { toast('Não foi possível copiar.'); } },
   rcApagar: async () => { if (!S.rcId) return; if (!(await confirmar('Apagar esta recontagem?', 'Apagar'))) return; const ok = await escrever(() => S.db.doc('recontagens/' + S.rcId).delete(), 'Apagada'); if (ok) { S.view = 'recont'; render(); } },
   rvNova: () => { S.rvf = rvNovo(); S.rvSujo = false; S.view = 'relVisitaForm'; render(); window.scrollTo(0, 0); },
