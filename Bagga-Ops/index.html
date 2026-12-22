@@ -1827,6 +1827,26 @@ async function exportarTudo(btn) {
   } catch (e) { toast(e && e.code === 'declined' ? 'Exportação cancelada' : 'Não foi possível exportar.'); }
   btn.disabled = false; btn.textContent = '⬇ Exportar todos os dados';
 }
+/* exportação leve (sem fotos) para a app pessoal Globo; só lê dados */
+async function exportarGlobo(btn) {
+  if (!S.isAdmin) return;
+  const txtBtn = btn.textContent; btn.disabled = true; btn.textContent = 'A preparar…';
+  try {
+    const semFotos = v => Array.isArray(v) ? v.map(semFotos) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'fotos').map(([k, x]) => [k, semFotos(x)])) : v;
+    const out = { app: 'bagga-ops', versao: 1, exportadoEm: new Date().toISOString(), colecoes: {} };
+    for (const c of ['lojas', 'inventarios', 'caixaDias', 'avarias', 'encomendas', 'relVisitas']) {
+      const snap = await S.db.collection(c).get();
+      out.colecoes[c] = snap.docs.map(d => { const data = semFotos(d.data()); if (c === 'relVisitas') data.texto = rvTexto(data); return { id: d.id, data }; });
+    }
+    const txt = JSON.stringify(out), n = Object.values(out.colecoes).reduce((s, a) => s + a.length, 0);
+    abrirModal(`<h2>Exportar para a Globo</h2><p>${n} registos prontos (${Math.round(txt.length / 1024)} KB).</p>
+      <p class="muted" style="font-size:13.5px">Na Globo: Bagga › Inventários › <b>As minhas lojas e dados do Bagga Ops</b>. Escolhe o ficheiro ou cola o texto.</p>
+      <div class="row mt"><button class="btn" data-a="fechar">Fechar</button><span class="sp"></span><button class="btn" id="eg-c">Copiar texto</button><button class="btn pri" id="eg-f">Guardar ficheiro</button></div>`);
+    $('#eg-c').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Dados copiados ✓'); } catch (e) { toast('Não foi possível copiar.'); } };
+    $('#eg-f').onclick = () => { const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); const a = document.createElement('a'); a.href = u; a.download = 'bagga-ops-globo-' + hoje() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); };
+  } catch (e) { toast('Não foi possível exportar.'); }
+  btn.disabled = false; btn.textContent = txtBtn;
+}
 async function recomprimirDataURL(u, max) {
   if (u.length < 900000) return u;
   const img = new Image(); img.src = u; await img.decode();
@@ -1981,7 +2001,7 @@ function vLojas() {
   const ck = S.ckEdit || S.checklist;
   return `
   <h2>Dados da app</h2>
-  <div class="card row">${IS_PWA ? '<button class="btn" data-a="impAbrir">⬆ Importar dados</button><span class="muted sp" style="font-size:13px">Traz os registos e fotos da versão anterior da app (Claude).</span>' : '<button class="btn" data-a="expTudo">⬇ Exportar todos os dados</button><span class="muted sp" style="font-size:13px">Guarda um ficheiro com todos os registos e fotos, para passar a app para fora do Claude.</span>'}</div>
+  <div class="card row">${IS_PWA ? '<button class="btn" data-a="impAbrir">⬆ Importar dados</button><span class="muted sp" style="font-size:13px">Traz os registos e fotos da versão anterior da app (Claude).</span></div><div class="card row mt"><button class="btn" data-a="expGlobo">⬇ Exportar registos para a Globo</button><span class="muted sp" style="font-size:13px">Inventários, caixa, equipamentos, palamenta e relatórios de visita. Sem fotos.</span>' : '<button class="btn" data-a="expTudo">⬇ Exportar todos os dados</button><span class="muted sp" style="font-size:13px">Guarda um ficheiro com todos os registos e fotos, para passar a app para fora do Claude.</span>'}</div>
   ${vCodigos()}
   <h2 style="margin-top:28px">Lojas</h2>
   <div class="card row"><input type="text" id="novaLoja" placeholder="Nome da loja (ex.: Fanzeres)" style="flex:1;min-width:180px"><button class="btn pri" data-a="addLoja">Adicionar</button></div>
@@ -2104,6 +2124,7 @@ async function guardarTarefa(id) {
 const A = {
   novoInv: () => abrirNovoInv(),
   expTudo: el => exportarTudo(el),
+  expGlobo: el => exportarGlobo(el),
   impAbrir: () => {
     abrirModal(`<h2>Importar dados</h2><p class="muted" style="font-size:13.5px">Cola aqui os dados copiados na versão anterior da app, ou escolhe o ficheiro .json exportado.</p>
       <textarea id="imp-t" style="min-height:140px;font-family:monospace;font-size:12px" placeholder="Colar dados aqui…"></textarea>
