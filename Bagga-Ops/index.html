@@ -1834,7 +1834,7 @@ async function exportarGlobo(btn) {
   try {
     const semFotos = v => Array.isArray(v) ? v.map(semFotos) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'fotos').map(([k, x]) => [k, semFotos(x)])) : v;
     const out = { app: 'bagga-ops', versao: 1, exportadoEm: new Date().toISOString(), colecoes: {} };
-    for (const c of ['lojas', 'inventarios', 'caixaDias', 'avarias', 'encomendas', 'gastos', 'relVisitas']) {
+    for (const c of ['lojas', 'inventarios', 'caixaDias', 'quebrasCaixa', 'avarias', 'encomendas', 'gastos', 'relVisitas']) {
       const snap = await S.db.collection(c).get();
       out.colecoes[c] = snap.docs.map(d => { const data = semFotos(d.data()); if (c === 'relVisitas') data.texto = rvTexto(data); return { id: d.id, data }; });
     }
