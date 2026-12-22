@@ -1834,7 +1834,7 @@ async function exportarGlobo(btn) {
   try {
     const semFotos = v => Array.isArray(v) ? v.map(semFotos) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'fotos').map(([k, x]) => [k, semFotos(x)])) : v;
     const out = { app: 'bagga-ops', versao: 1, exportadoEm: new Date().toISOString(), colecoes: {} };
-    for (const c of ['lojas', 'inventarios', 'caixaDias', 'avarias', 'encomendas', 'relVisitas']) {
+    for (const c of ['lojas', 'inventarios', 'caixaDias', 'avarias', 'encomendas', 'gastos', 'relVisitas']) {
       const snap = await S.db.collection(c).get();
       out.colecoes[c] = snap.docs.map(d => { const data = semFotos(d.data()); if (c === 'relVisitas') data.texto = rvTexto(data); return { id: d.id, data }; });
     }
@@ -2001,7 +2001,7 @@ function vLojas() {
   const ck = S.ckEdit || S.checklist;
   return `
   <h2>Dados da app</h2>
-  <div class="card row">${IS_PWA ? '<button class="btn" data-a="impAbrir">⬆ Importar dados</button><span class="muted sp" style="font-size:13px">Traz os registos e fotos da versão anterior da app (Claude).</span></div><div class="card row mt"><button class="btn" data-a="expGlobo">⬇ Exportar registos para a Globo</button><span class="muted sp" style="font-size:13px">Inventários, caixa, equipamentos, palamenta e relatórios de visita. Sem fotos.</span>' : '<button class="btn" data-a="expTudo">⬇ Exportar todos os dados</button><span class="muted sp" style="font-size:13px">Guarda um ficheiro com todos os registos e fotos, para passar a app para fora do Claude.</span>'}</div>
+  <div class="card row">${IS_PWA ? '<button class="btn" data-a="impAbrir">⬆ Importar dados</button><span class="muted sp" style="font-size:13px">Traz os registos e fotos da versão anterior da app (Claude).</span></div><div class="card row mt"><button class="btn" data-a="expGlobo">⬇ Exportar registos para a Globo</button><span class="muted sp" style="font-size:13px">Inventários, caixa, equipamentos, gastos, palamenta e relatórios de visita. Sem fotos.</span>' : '<button class="btn" data-a="expTudo">⬇ Exportar todos os dados</button><span class="muted sp" style="font-size:13px">Guarda um ficheiro com todos os registos e fotos, para passar a app para fora do Claude.</span>'}</div>
   ${vCodigos()}
   <h2 style="margin-top:28px">Lojas</h2>
   <div class="card row"><input type="text" id="novaLoja" placeholder="Nome da loja (ex.: Fanzeres)" style="flex:1;min-width:180px"><button class="btn pri" data-a="addLoja">Adicionar</button></div>
